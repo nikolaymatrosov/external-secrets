@@ -19,3 +19,5 @@ Design decisions:
   - timeoutAuthenticator bounds every CreateIAMToken at 5s (authorized key, WLIF, NewSDK validation): the SDK middleware refreshes with the caller's ctx and ESO reconciles have no deadline. Discovery List is bounded at 3s. Both restore main's #7388 bounds. sdk.ctx is only handed to our resolver, which ignores it, so a short-lived ctx is safe.
   - Cache version is UID/Generation/digest instead of ResourceVersion: SecretStore status writes bump the ResourceVersion, and a version mismatch closes the SDK an in-flight reconcile still uses. Generation changes only with spec (status subresource); UID covers delete-and-recreate.
   - Not done: refcounting getters (left: spec change, key rotation or LRU eviction can fail one in-flight read, which the reconciler retries); ConnPool.makeDial double-dial race is an SDK bug (pool.go:76-104), bounded by concurrency, to be fixed upstream.
+
+- go-sdk/v2 v2.197.0: ConnPool.makeDial still races on concurrent first GetConn (leaks up to concurrency-1 conns per endpoint per SDK); reported upstream as yandex-cloud/go-sdk#55 with a repro. Not worked around here.
