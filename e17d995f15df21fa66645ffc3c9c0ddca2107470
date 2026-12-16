@@ -6,3 +6,5 @@ Design decisions:
 - SecretsClient.Close stays a no-op: the getter is shared via the provider cache, which owns SDK shutdown on eviction.
 - SDK retries NOT enabled: the ESO reconciler already retries with backoff.
 - Deleted TestGetSecretWithIamTokenExpiration/Cleanup: they tested the removed hand-rolled cache; token refresh now lives in (and is tested by) the SDK middleware.
+
+- Rebased onto WLIF (#7388): WorkloadIdentity implements credentials.NonExchangeableCredentials and mints a fresh Kubernetes SA token on every IAMToken call, since the SDK keeps one credentials value per cached store and calls it again on expiry. Dropped iam_token_cache/secret_getter_cache and the AuthorizedKey/InstanceServiceAccount creators (SDK credentials cover them). NewSecretGetterFunc takes ydxcommon.Credentials{AuthorizedKey, WorkloadIdentity} so fake clients still see the authorized key.
